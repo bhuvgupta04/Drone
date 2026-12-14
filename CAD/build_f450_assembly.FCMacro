@@ -1,0 +1,78 @@
+# FreeCAD macro: creates an editable, simplified F450-style assembly and exports STEP.
+# Run with FreeCAD GUI: Macro > Macros > Execute.
+# Geometry is a packaging prototype; validate real component dimensions and structural loads.
+import FreeCAD as App
+import Part
+import math
+from FreeCAD import Vector
+
+doc = App.newDocument("Drone_F450_Concept")
+
+def feature(name, label, shape, color, material="Concept"):
+    obj = doc.addObject("PartDesign::Feature", name)
+    obj.Label = label
+    obj.Shape = shape
+    obj.addProperty("App::PropertyString", "DesignStatus", "Documentation")
+    obj.DesignStatus = "Concept placeholder - verify dimensions before fabrication"
+    obj.addProperty("App::PropertyString", "MaterialAssumption", "Documentation")
+    obj.MaterialAssumption = material
+    obj.ViewObject.ShapeColor = color
+    obj.ViewObject.LineColor = (0.12,0.12,0.12)
+    return obj
+
+# Frame geometry (mm): nominal 450 mm motor diagonal, 18 mm arms.
+motor_r = 159.1
+arm_w, arm_h = 18.0, 8.0
+parts = []
+for idx, angle in enumerate([0,90,180,270]):
+    a = math.radians(angle)
+    ux, uy = math.cos(a), math.sin(a)
+    start = Vector(48*ux,48*uy,0)
+    end = Vector(motor_r*ux,motor_r*uy,0)
+    direction = end.sub(start)
+    arm = Part.makeBox(direction.Length, arm_w, arm_h,
+                       Vector(48,-arm_w/2,0))
+    arm.rotate(Vector(0,0,0), Vector(0,0,1), angle)
+    parts.append(feature("Arm_%d"%idx, "Arm %d - 18 x 8 mm concept"% (idx+1),
+                         arm, (0.78,0.78,0.80), "Aluminium or composite TBD"))
+
+# Top/bottom plates with central clearance and four stack holes.
+for z, name in [(0,"Bottom_Plate"),(14,"Top_Plate")]:
+    plate = Part.makeBox(110,110,3,Vector(-55,-55,z))
+    plate = plate.cut(Part.makeCylinder(15,5,Vector(0,0,z-1)))
+    for x in [-35,35]:
+        for y in [-35,35]:
+            plate = plate.cut(Part.makeCylinder(1.7,5,Vector(x,y,z-1)))
+    parts.append(feature(name,name.replace("_"," "),plate,(0.22,0.22,0.24),"G10/FR4 placeholder"))
+
+# Motor mounting pads and motor envelopes at four arm ends.
+for idx, angle in enumerate([0,90,180,270]):
+    a = math.radians(angle)
+    x,y = motor_r*math.cos(a), motor_r*math.sin(a)
+    pad = Part.makeCylinder(14,3,Vector(x,y,8))
+    for dx in [-8,8]:
+        for dy in [-8,8]:
+            pad = pad.cut(Part.makeCylinder(1.6,4,Vector(x+dx,y+dy,7.5)))
+    parts.append(feature("Motor_Pad_%d"%idx,"Motor pad %d"% (idx+1),pad,(0.65,0.65,0.68)))
+    motor = Part.makeCylinder(13.5,28,Vector(x,y,11))
+    parts.append(feature("Motor_Envelope_%d"%idx,"Motor envelope %d"% (idx+1),motor,(0.25,0.25,0.27),"Motor dimensions TBD"))
+
+# Stack standoffs.
+for x in [-35,35]:
+    for y in [-35,35]:
+        st = Part.makeCylinder(3,14,Vector(x,y,3))
+        parts.append(feature("Standoff_%s_%s"%(x,y),"FC stack standoff",st,(0.8,0.65,0.35),"Aluminium placeholder"))
+
+# Flight-controller PCB envelope, battery, GPS and camera envelopes.
+parts.append(feature("FC_PCB_Envelope","Flight controller PCB 50 x 50 x 1.6",Part.makeBox(50,50,1.6,Vector(-25,-25,18)),(0.1,0.55,0.2),"FR4 placeholder"))
+parts.append(feature("Battery_Envelope","Battery envelope 105 x 35 x 35",Part.makeBox(105,35,35,Vector(-52.5,-17.5,30)),(0.12,0.25,0.8),"Battery dimensions TBD"))
+parts.append(feature("GPS_Envelope","GNSS module envelope 25 x 25 x 8",Part.makeBox(25,25,8,Vector(-12.5,-12.5,70)),(0.15,0.55,0.8),"GNSS dimensions TBD"))
+parts.append(feature("Camera_Envelope","Camera envelope 30 x 25 x 20",Part.makeBox(30,25,20,Vector(-15,-12.5,-22)),(0.12,0.12,0.12),"Camera dimensions TBD"))
+
+doc.recompute()
+Gui.activeDocument().activeView().viewAxonometric()
+Gui.activeDocument().activeView().fitAll()
+doc.recompute()
+doc.saveAs(App.getUserAppDataDir() + "Drone_F450_Concept.FCStd")
+Part.export(parts, App.getUserAppDataDir() + "Drone_F450_Concept.step")
+print("Created editable concept FCStd and STEP in: " + App.getUserAppDataDir())

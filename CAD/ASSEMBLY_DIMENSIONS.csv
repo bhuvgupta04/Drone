@@ -1,0 +1,10 @@
+Component,Concept dimensions mm,Status
+Motor diagonal,450,Nominal target
+Arm,18 x 8 cross-section,Concept only
+Center plates,110 x 110 x 3,Concept only
+Motor envelope,27 diameter x 28 height,Placeholder - replace with selected motor
+Motor pad bolt pattern,16 x 16,Verify motor datasheet
+FC PCB envelope,50 x 50 x 1.6,Placeholder
+Battery envelope,105 x 35 x 35,Placeholder
+GNSS envelope,25 x 25 x 8,Placeholder
+Camera envelope,30 x 25 x 20,Placeholder

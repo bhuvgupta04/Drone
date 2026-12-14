@@ -1,0 +1,11 @@
+Reference,Selection,Notes
+MCU,STM32F405RGT6, LQFP64; confirm distributor availability and exact package
+IMU,ICM-42688-P, SPI primary; verify voltage and footprint against datasheet
+Barometer,BMP388, I2C; keep away from heat and airflow
+GNSS,UART GNSS module with active antenna, Module and antenna selected separately
+RC,CRSF serial receiver, UART input; define inversion/voltage requirements from receiver
+Debug,SWD 2x5 1.27mm, SWDIO SWCLK NRST 3V3 GND
+Power input,2S-4S nominal 7.4-14.8V, 16.8V maximum; regulator selection and thermal analysis required
+5V rail,Synchronous buck rated >=3A, Final part/inductor/diode/thermal design pending
+3V3 rail,Low-noise regulator >=500mA, Sensor and MCU decoupling per datasheet
+ESC outputs,4 timer-capable outputs, Signal and signal ground; no motor power routed through FC PCB
