@@ -10,9 +10,9 @@ GNSS_TX_TO_MCU,PA3,USART2_RX,Input,GNSS module TX
 GNSS_RX_FROM_MCU,PA2,USART2_TX,Output,GNSS module RX
 CRSF_RX,PA10,USART1_RX,Input,Receiver TX to MCU RX
 CRSF_TX,PA9,USART1_TX,Output,Optional telemetry/receiver config
-ESC1,PB6,TIM4_CH1,Output,Signal only
-ESC2,PB7,TIM4_CH2,Output,Signal only
-ESC3,PB8,TIM4_CH3,Output,Conflict with I2C1_SCL - resolve before schematic
-ESC4,PB9,TIM4_CH4,Output,Conflict with I2C1_SDA - resolve before schematic
+ESC1,PA0,TIM2_CH1,Output,Signal only
+ESC2,PA1,TIM2_CH2,Output,Signal only
+ESC3,PB6,TIM4_CH1,Output,Signal only
+ESC4,PB7,TIM4_CH2,Output,Signal only
 SWDIO,PA13,SWD,IO,Debug
 SWCLK,PA14,SWD,Input,Debug
