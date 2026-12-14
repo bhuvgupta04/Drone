@@ -1,0 +1,9 @@
+Interface,Proposed connection,Notes
+IMU,SPI1 + INT,Exact sensor and voltage levels TBD
+Barometer,I2C1 or SPI,Select part and address before routing
+GNSS,USART2 RX/TX,GNSS module and protocol TBD
+RC receiver,USART1 or USART3,Choose CRSF/iBUS/SBUS and validate inversion needs
+ESC outputs,TIM channels 1-4,Motor output mapping TBD; safe-low hardware defaults
+SWD,SWDIO/SWCLK/NRST,Required for programming and recovery
+Telemetry,UART,Debug only until protocol is implemented
+Power,VBAT -> protected regulator stages,Calculate input range and peak current before design
