@@ -1,6 +1,7 @@
 #include "../include/pid.hpp"
 #include "../include/attitude.hpp"
 #include "../include/gps_rth.hpp"
+#include "../include/nmea_gga.hpp"
 #include <cassert>
 #include <cmath>
 int main(){
@@ -13,5 +14,7 @@ int main(){
   assert(std::abs(q.w-1.0f)<0.01f);
   const auto n=fc::navigate_to({0,0},{0,0.001});
   assert(n.valid && n.distance_m>100 && n.distance_m<120);
+  fc::NmeaGgaParser parser; fc::GgaFix fix;
+  assert(!parser.parse("$GPGGA,broken",fix));
   return 0;
 }
