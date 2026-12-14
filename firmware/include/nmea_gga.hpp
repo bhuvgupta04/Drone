@@ -22,7 +22,7 @@ class NmeaGgaParser {
     if(n>=sizeof(copy)) return false;
     std::memcpy(copy,line,n); copy[n]=0;
     char* fields[16]{}; int count=0; char* save=nullptr;
-    for(char* tok=std::strtok_r(copy,",",&save);tok && count<16;tok=std::strtok_r(nullptr,",",&save)) fields[count++]=tok;
+    for(char* tok=strtok_r(copy,",",&save);tok && count<16;tok=strtok_r(nullptr,",",&save)) fields[count++]=tok;
     if(count<8 || std::strstr(fields[0],"GGA")==nullptr) return false;
     const int quality=std::atoi(fields[6]);
     const int sats=std::atoi(fields[7]);
