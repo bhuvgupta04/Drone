@@ -1,0 +1,17 @@
+#include "../include/pid.hpp"
+#include "../include/attitude.hpp"
+#include "../include/gps_rth.hpp"
+#include <cassert>
+#include <cmath>
+int main(){
+  fc::PID p(1.0f,0.0f,0.0f,10.0f,1.0f);
+  assert(std::abs(p.update(2,0,0.01f)-2.0f)<0.001f);
+  assert(p.update(2,0,0.0f)==0.0f);
+  fc::AttitudeEstimator a;
+  for(int i=0;i<100;i++) a.update({0,0,0},{0,0,1},0.005f);
+  const auto q=a.quaternion();
+  assert(std::abs(q.w-1.0f)<0.01f);
+  const auto n=fc::navigate_to({0,0},{0,0.001});
+  assert(n.valid && n.distance_m>100 && n.distance_m<120);
+  return 0;
+}
