@@ -6,6 +6,10 @@ from pathlib import Path
 from threading import Lock
 from flask import Flask, Response, jsonify
 from picamera2 import Picamera2
+from picamera2.encoders import H264Encoder
+from picamera2.outputs import FileOutput
+from PIL import Image
+import io
 
 app = Flask(__name__)
 camera = Picamera2()
@@ -19,14 +23,9 @@ output_dir.mkdir(exist_ok=True)
 def mjpeg_frames():
     while True:
         frame = camera.capture_array()
-        # JPEG encoding is performed by Picamera2's encoder in production.
-        # This simple starter uses a temporary JPEG file to avoid adding dependencies.
-        from PIL import Image
-        import io
         buf = io.BytesIO()
         Image.fromarray(frame).save(buf, format="JPEG", quality=80)
-        data = buf.getvalue()
-        yield (b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + data + b"\r\n")
+        yield b"--frame\\r\\nContent-Type: image/jpeg\\r\\n\\r\\n" + buf.getvalue() + b"\\r\\n"
 
 @app.get("/")
 def index():
@@ -43,7 +42,8 @@ def start_recording():
         if recording:
             return jsonify(ok=False, message="Already recording"), 409
         path = output_dir / "flight.h264"
-        camera.start_recording_file(str(path))
+        encoder = H264Encoder(bitrate=8_000_000)
+        camera.start_recording(encoder, FileOutput(str(path)))
         recording = True
     return jsonify(ok=True, file=str(path))
 
